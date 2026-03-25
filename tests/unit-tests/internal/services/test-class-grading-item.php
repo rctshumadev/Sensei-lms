@@ -27,6 +27,72 @@ class Grading_Item_Test extends \WP_UnitTestCase {
 		);
 	}
 
+	public function testGetUtcOffsetString_WithWholeHourPositive_ReturnsCorrectFormat(): void {
+		/* Arrange. */
+		update_option( 'gmt_offset', '5' );
+
+		/* Act. */
+		$result = Grading_Item::get_utc_offset_string();
+
+		/* Assert. */
+		$this->assertSame( '+05:00', $result );
+	}
+
+	public function testGetUtcOffsetString_WithWholeHourNegative_ReturnsCorrectFormat(): void {
+		/* Arrange. */
+		update_option( 'gmt_offset', '-8' );
+
+		/* Act. */
+		$result = Grading_Item::get_utc_offset_string();
+
+		/* Assert. */
+		$this->assertSame( '-08:00', $result );
+	}
+
+	public function testGetUtcOffsetString_WithHalfHourOffset_ReturnsCorrectFormat(): void {
+		/* Arrange. */
+		update_option( 'gmt_offset', '5.5' );
+
+		/* Act. */
+		$result = Grading_Item::get_utc_offset_string();
+
+		/* Assert. */
+		$this->assertSame( '+05:30', $result );
+	}
+
+	public function testGetUtcOffsetString_WithQuarterHourOffset_ReturnsCorrectFormat(): void {
+		/* Arrange. */
+		update_option( 'gmt_offset', '5.75' );
+
+		/* Act. */
+		$result = Grading_Item::get_utc_offset_string();
+
+		/* Assert. */
+		$this->assertSame( '+05:45', $result );
+	}
+
+	public function testGetUtcOffsetString_WithNegativeFractionalOffset_ReturnsCorrectFormat(): void {
+		/* Arrange. */
+		update_option( 'gmt_offset', '-9.5' );
+
+		/* Act. */
+		$result = Grading_Item::get_utc_offset_string();
+
+		/* Assert. */
+		$this->assertSame( '-09:30', $result );
+	}
+
+	public function testGetUtcOffsetString_WithZeroOffset_ReturnsCorrectFormat(): void {
+		/* Arrange. */
+		update_option( 'gmt_offset', '0' );
+
+		/* Act. */
+		$result = Grading_Item::get_utc_offset_string();
+
+		/* Assert. */
+		$this->assertSame( '+00:00', $result );
+	}
+
 	public function testGet_WithCommentApproved_ReturnsStatus(): void {
 		/* Arrange. */
 		$item = new Grading_Item( 'passed', 1, 100, '2026-01-01', 85 );

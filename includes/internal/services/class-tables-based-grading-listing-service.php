@@ -71,9 +71,7 @@ class Tables_Based_Grading_Listing_Service implements Grading_Listing_Service_In
 		$table             = $this->get_progress_table_name();
 		$submissions_table = $wpdb->prefix . 'sensei_lms_quiz_submissions';
 
-		// Build the base query WITHOUT status filter for per-status counts.
-		// This produces counts for all tabs (All/Ungraded/Graded/In Progress)
-		// in a single query.
+		// Count all statuses in a single query for the All/Ungraded/Graded/In Progress tabs.
 		$count_args           = $args;
 		$count_args['status'] = 'any';
 		$count_base_query     = $this->build_base_query( $table, $submissions_table, $count_args );
@@ -266,6 +264,7 @@ class Tables_Based_Grading_Listing_Service implements Grading_Listing_Service_In
 		// Title, course, and lesson columns map to post_id as a simplified
 		// approximation — actual title/course name ordering would require
 		// additional JOINs that are not worth the performance cost here.
+		// This means rows are sorted by numeric ID rather than alphabetically.
 		$orderby_map = [
 			'title'       => 'p.post_id',
 			'course'      => 'p.post_id',

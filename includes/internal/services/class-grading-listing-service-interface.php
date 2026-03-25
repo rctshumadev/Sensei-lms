@@ -28,7 +28,7 @@ interface Grading_Listing_Service_Interface {
 	 * @param array $args {
 	 *     Arguments for the query.
 	 *
-	 *     @type string       $type     Comment type, e.g. 'sensei_lesson_status'.
+	 *     @type string       $type     Progress type, e.g. 'sensei_lesson_status' (comments) or 'lesson' (tables).
 	 *     @type int          $number   Number of items to return.
 	 *     @type int          $offset   Offset for pagination.
 	 *     @type string       $orderby  Column to order by.

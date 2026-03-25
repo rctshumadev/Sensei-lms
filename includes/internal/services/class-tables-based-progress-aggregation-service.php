@@ -79,11 +79,15 @@ class Tables_Based_Progress_Aggregation_Service implements Progress_Aggregation_
 		}
 
 		if ( empty( $args['type'] ) || ! in_array( $args['type'], array( 'course', 'lesson' ), true ) ) {
+			_doing_it_wrong(
+				__METHOD__,
+				'The "type" argument must be "course" or "lesson".',
+				'$$next-version$$'
+			);
 			return array();
 		}
 
-		// For lesson queries, use the quiz status when available (graded, passed, etc.)
-		// since lesson progress only stores 'in-progress' and 'complete'.
+		// Delegate to a quiz-aware method; see its docblock for rationale.
 		if ( 'lesson' === $args['type'] ) {
 			return $this->count_lesson_statuses_with_quiz( $args );
 		}
@@ -120,6 +124,8 @@ class Tables_Based_Progress_Aggregation_Service implements Progress_Aggregation_
 		$has_completion    = "('" . implode( "','", Grading_Item::STATUSES_WITH_COMPLETION_DATE ) . "')";
 		$utc_offset        = Grading_Item::get_utc_offset_string();
 
+		// Plain COALESCE suffices here because quiz rows are already filtered
+		// by submission existence in the JOIN condition (AND EXISTS ...).
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table names from wpdb prefix. Placeholders and status list created dynamically.
 		$query = $wpdb->prepare(
 			"SELECT COUNT(DISTINCT p.user_id) AS unique_student_count
@@ -160,8 +166,9 @@ class Tables_Based_Progress_Aggregation_Service implements Progress_Aggregation_
 	 * This mirrors the comments-based behavior where a single comment per lesson
 	 * stores the quiz-derived status directly.
 	 *
-	 * Uses COALESCE(quiz.status, lesson.status) so the quiz status takes
-	 * precedence when it exists.
+	 * Uses COALESCE(CASE WHEN qs.id IS NOT NULL THEN q.status END, p.status)
+	 * so quiz status takes precedence only when a quiz submission exists;
+	 * otherwise falls back to lesson status.
 	 *
 	 * @since $$next-version$$
 	 *

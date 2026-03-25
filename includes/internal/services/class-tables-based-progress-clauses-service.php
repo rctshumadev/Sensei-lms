@@ -68,7 +68,11 @@ class Tables_Based_Progress_Clauses_Service implements Progress_Clauses_Service_
 
 		$wpdb = $this->wpdb;
 
-		// For each lesson, find the most recent completion date across all students.
+		// For each lesson, find the most recent activity date across all students.
+		// Uses updated_at (not completed_at) because it captures the latest
+		// modification to the progress row, which better represents "last activity"
+		// at the course level. The lesson-level query uses completed_at because
+		// it specifically tracks completion dates for individual lessons.
 		// In HPPS, quiz-derived statuses (passed, graded) live on separate quiz progress
 		// rows, so only lesson status 'complete' is needed here.
 		$lessons_query = "SELECT p.post_id AS lesson_id, MAX(p.updated_at) AS last_activity_date

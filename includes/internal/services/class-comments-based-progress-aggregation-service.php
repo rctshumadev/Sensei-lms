@@ -61,6 +61,11 @@ class Comments_Based_Progress_Aggregation_Service implements Progress_Aggregatio
 	 */
 	public function count_statuses( array $args ): array {
 		if ( empty( $args['type'] ) || ! in_array( $args['type'], array( 'course', 'lesson' ), true ) ) {
+			_doing_it_wrong(
+				__METHOD__,
+				'The "type" argument must be "course" or "lesson".',
+				'$$next-version$$'
+			);
 			return array();
 		}
 

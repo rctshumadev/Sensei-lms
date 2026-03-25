@@ -40,8 +40,10 @@ class Grading_Item {
 	/**
 	 * Statuses that have a valid completion date in the data model.
 	 *
-	 * Excludes 'failed' and 'ungraded' because those statuses do not have a
-	 * completion date set. Used as the divisor for days-to-complete calculations.
+	 * Excludes 'failed' and 'ungraded' because in the Sensei data model,
+	 * those quiz progress rows do not populate the completed_at column
+	 * (the lesson is not considered successfully finished).
+	 * Used as the divisor for days-to-complete calculations.
 	 *
 	 * @since $$next-version$$
 	 *
