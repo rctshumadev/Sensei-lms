@@ -37,7 +37,7 @@ class Sensei_Next_Lesson_Block {
 	 *
 	 * @return string The block HTML.
 	 */
-	public function render( array $attributes, string $content ) : string {
+	public function render( array $attributes, string $content ): string {
 		$lesson = get_post();
 
 		if ( empty( $lesson ) || ! Sensei_Utils::user_completed_lesson( $lesson->ID ) ) {
@@ -59,6 +59,6 @@ class Sensei_Next_Lesson_Block {
 			);
 		}
 
-		return '<a href="' . esc_url( $urls['next']['url'] ) . '" >' . $content . '</a>';
+		return '<a role="button" href="' . esc_url( $urls['next']['url'] ) . '" >' . $content . '</a>';
 	}
 }
