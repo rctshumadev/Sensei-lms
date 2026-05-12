@@ -479,19 +479,17 @@ class Sensei_Learner_Management {
 			exit( '' );
 		}
 
-		if ( ! empty( $_POST['data']['comment_id'] ) && is_numeric( $_POST['data']['comment_id'] ) ) {
-			$comment_id = (int) sanitize_key( $_POST['data']['comment_id'] );
+		if ( ! empty( $_POST['data']['user_id'] ) && is_numeric( $_POST['data']['user_id'] ) ) {
+			$user_id = absint( wp_unslash( $_POST['data']['user_id'] ) );
 		} else {
 			exit( '' );
 		}
 
-		$comment = get_comment( $comment_id );
+		$post_type = get_post_type( $post_id );
 
-		if ( empty( $comment ) ) {
+		if ( ! in_array( $post_type, array( 'course', 'lesson' ), true ) ) {
 			exit( '' );
 		}
-
-		$post_type = get_post_type( $post_id );
 
 		if ( 'lesson' === $post_type ) {
 			$can_edit_date = $this->can_user_manage_students( (int) Sensei()->lesson->get_course_id( $post_id ), intval( $post->post_author ) );
@@ -513,38 +511,52 @@ class Sensei_Learner_Management {
 			exit( '' );
 		}
 
-		$date_started = get_comment_meta( $comment_id, 'start', true );
-
 		$expected_date_format = 'Y-m-d H:i:s';
 		if ( false === strpos( $date_string, ' ' ) ) {
 			$expected_date_format = 'Y-m-d';
 		}
 
-		$date = DateTimeImmutable::createFromFormat( $expected_date_format, $date_string );
+		$date = DateTimeImmutable::createFromFormat( $expected_date_format, $date_string, wp_timezone() );
 		if ( false === $date ) {
 			exit( '' );
 		}
 
-		$formatted_date = gmdate( 'Y-m-d H:i:s', $date->getTimestamp() );
-		$updated        = (bool) update_comment_meta( $comment_id, 'start', $formatted_date, $date_started );
+		$utc_date = $date->setTimezone( new \DateTimeZone( 'UTC' ) );
+
+		if ( 'course' === $post_type ) {
+			$repository = Sensei()->course_progress_repository_factory->create();
+			$progress   = $repository->get( $post_id, $user_id );
+			if ( ! $progress ) {
+				exit( '' );
+			}
+			$old_started_at = $progress->get_started_at();
+			$progress->set_started_at( $utc_date );
+			$repository->save( $progress );
+		} else {
+			$repository = Sensei()->lesson_progress_repository_factory->create();
+			$progress   = $repository->get( $post_id, $user_id );
+			if ( ! $progress ) {
+				exit( '' );
+			}
+			$old_started_at = $progress->get_started_at();
+			$progress->set_started_at( $utc_date );
+			$repository->save( $progress );
+		}
+
+		$updated        = ( null === $old_started_at || $old_started_at->getTimestamp() !== $utc_date->getTimestamp() );
+		$formatted_date = $date->format( 'Y-m-d H:i:s' );
 
 		/**
 		 * Filter sensei_learners_learner_updated
 		 *
-		 * This filter should return false if there was no update in the learner row.
-		 *
-		 * @hook sensei_learners_learner_updated
+		 * @deprecated $$next-version$$ No replacement — this filter is no longer supported.
 		 *
 		 * @param {bool} $updated    A flag indicating if there was an update in the learner row.
 		 * @param {int}  $post_id    Lesson or course id.
 		 * @param {int}  $comment_id The comment id which tracks the progress of the learner.
 		 * @return {bool} False if there were no updates.
 		 */
-		$updated = apply_filters( 'sensei_learners_learner_updated', $updated, $post_id, $comment_id );
-
-		if ( false === $updated ) {
-			exit( '' );
-		}
+		apply_filters_deprecated( 'sensei_learners_learner_updated', array( $updated, $post_id, $progress->get_id() ), '$$next-version$$' );
 
 		exit( esc_html( $formatted_date ) );
 	}

@@ -536,8 +536,19 @@ class Sensei_Learners_Main extends Sensei_List_Table {
 					$actions[] = $edit_start_date_form;
 				}
 
-				$date_started = get_comment_meta( $user_activity->comment_ID, 'start', true );
-				$date_input   = '<input class="edit-date-date-picker" data-name="start-date" type="text" value="' . esc_attr( $date_started ) . '">';
+				$learner_progress = null;
+				if ( $post_id ) {
+					if ( 'course' === $post_type ) {
+						$progress_repository = Sensei()->course_progress_repository_factory->create();
+						$learner_progress    = $progress_repository->get( (int) $post_id, $user_activity->user_id );
+					} else {
+						$progress_repository = Sensei()->lesson_progress_repository_factory->create();
+						$learner_progress    = $progress_repository->get( (int) $post_id, $user_activity->user_id );
+					}
+				}
+				$learner_started_at = $learner_progress ? $learner_progress->get_started_at() : null;
+				$date_started       = $learner_started_at ? (string) wp_date( 'Y-m-d H:i:s', $learner_started_at->getTimestamp(), wp_timezone() ) : '';
+				$date_input         = '<input class="edit-date-date-picker" data-name="start-date" type="text" value="' . esc_attr( $date_started ) . '">';
 
 				/**
 				 * Filter sensei_learners_main_column_data
